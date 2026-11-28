@@ -85,7 +85,7 @@
 				{#if updateStatus.currentVersion}
 					<div class="flex justify-between">
 						<span class="text-muted-foreground">Version</span>
-						<button onclick={() => updateStatus.currentVersion !== "dev" && (devDialogOpen = true)}
+						<button ondblclick={() => updateStatus.currentVersion !== "dev" && (devDialogOpen = true)}
 							>{updateStatus.currentVersion}</button
 						>
 					</div>
