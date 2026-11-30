@@ -81,13 +81,25 @@
 		name="description"
 		content="Privacy-first smart home security cameras. ROOT products use on-device ML models and end-to-end encryption."
 	/>
+
+	<!-- Open Graph data -->
 	<meta property="og:title" content="ROOT" />
 	<meta property="og:type" content="website" />
 	<meta
 		property="og:description"
 		content="Privacy-first smart home security cameras. ROOT products use on-device ML models and end-to-end encryption."
 	/>
-	<meta property="og:image" content="https://rootprivacy.dev/images/og-image.jpg" />
+	<meta property="og:image" content="https://rootprivacy.com/images/og-image.jpg" />
+
+	<!-- structured WebSite data -->
+	<script type="application/ld+json">
+		{
+			"@context": "https://schema.org",
+			"@type": "WebSite",
+			"name": "ROOT",
+			"url": "https://rootprivacy.com"
+		}
+	</script>
 </svelte:head>
 
 {#if isNative && !isIframed}

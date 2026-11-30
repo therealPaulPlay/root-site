@@ -435,7 +435,7 @@
 				{/if}
 				<div class="mt-4 space-y-4">
 					<div
-						class="relative h-28 w-full max-w-xl overflow-hidden p-px pb-0 outline outline-1 -outline-offset-1 outline-border"
+						class="relative h-32.5 w-full max-w-xl overflow-hidden p-px pb-0 outline outline-1 -outline-offset-1 outline-border"
 					>
 						<div class="of-top of-bottom no-scrollbar h-full w-full overflow-y-auto">
 							{#if wifiNetworks.length}
@@ -450,7 +450,7 @@
 											wifiCountryCode = "";
 											wifiConnectDialogOpen = true;
 										}}
-										class="flex w-full items-center justify-between gap-4 border-b p-2 hover:bg-accent/50 active:bg-accent/50 {network.ssid ===
+										class="flex h-9 w-full items-center justify-between gap-4 border-b px-3 hover:bg-accent/50 active:bg-accent/50 {network.ssid ===
 										currentWifiSSID
 											? 'pointer-events-none bg-muted'
 											: ''}"

@@ -21,7 +21,6 @@
 	let touchStartX = 0;
 	let touchDirectionLocked = false;
 	let touchIsHorizontal = false;
-	let touchScrollSnapshot = 0;
 	let touchReachedTopAt = 0;
 	let prevWheelEventAt = 0;
 	let releaseTimer;
@@ -57,6 +56,7 @@
 		if (disabled || refreshing) return true;
 		if (scrollEl.scrollTop > 0 || window.scrollY > 0) {
 			pulling = false;
+			if (pull.target > 0) pull.target = 0; // Native scroll took over during a pull, abort the pull (animate it back shut)
 			return true;
 		}
 		return !pulling && isMomentum;
@@ -86,15 +86,8 @@
 
 				if (pulling && e.cancelable) e.preventDefault();
 
-				// Shrink pull indicator gradually while scrolled
-				if (pull.current > 0 && (scrollEl.scrollTop > 0 || window.scrollY > 0)) {
-					const scrollDelta = scrollEl.scrollTop - touchScrollSnapshot;
-					pull.set(Math.max(0, pull.current - Math.max(0, scrollDelta) * DAMPEN), { duration: 0 });
-				}
-
 				const wasScrolled = scrollEl.scrollTop > 0 || window.scrollY > 0;
 				if (wasScrolled) touchReachedTopAt = Date.now();
-				touchScrollSnapshot = scrollEl.scrollTop;
 				if (shouldSkip(Date.now() - touchReachedTopAt < MOMENTUM_GAP)) {
 					touchStartY = touchY;
 					return;
