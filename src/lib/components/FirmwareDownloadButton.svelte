@@ -30,7 +30,7 @@
 </script>
 
 <ContentNote
-	text="The custom variant is configured for the Sony IMX290. Use the auto-detect variant for official camera modules."
+	text="The imx290-v1 variant is for ROOT hardware (Sony IMX290). Use the pi-auto-v1 variant for official camera modules."
 	class="mb-4"
 />
 <div class="max-w-lg space-y-4 border p-4">
