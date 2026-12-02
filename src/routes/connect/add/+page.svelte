@@ -206,13 +206,11 @@
 		{/key}
 	{:else if step === 3}
 		<div
-			class="flex max-h-fit min-h-fit w-full shrink-0 items-center justify-center overflow-hidden border-b bg-white! py-10 md:py-12 lg:py-16"
+			class="flex max-h-fit min-h-fit w-full shrink-0 items-center justify-center overflow-hidden border-b bg-white! py-12 md:py-14 lg:py-18"
 			in:fly={{ axis: "x", x: 15, duration: 250 }}
 		>
 			{#if pairingCode}
-				<div class="pt-2 pl-2">
-					<QrCode value={pairingCode} size={260} />
-				</div>
+				<QrCode value={pairingCode} size={260} padding={null} />
 			{:else}
 				<p>No pairing code received.</p>
 			{/if}
@@ -307,7 +305,7 @@
 
 			{#if step == 3}
 				<p class="max-w-3xl">
-					Point your ROOT camera at the QR code from at least half a meter away. Then, click "START SCANNING".
+					Point your ROOT camera at the QR code from roughly half a meter away. Then, click "START SCANNING".
 				</p>
 				<div class="mt-4 space-y-8">
 					<div class="flex items-center gap-3">
