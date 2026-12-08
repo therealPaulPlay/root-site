@@ -25,7 +25,7 @@ export const faq = [
 	},
 	{
 		question: "Which power supplies are supported?",
-		answer: ["Any reliable USB power source that can output a minimum of 10W."]
+		answer: ["Any reliable USB power source that can cleanly output 10W."]
 	},
 	{
 		question: "Do ROOT cameras offer good image quality?",

@@ -80,6 +80,16 @@
 				</p>
 			</Accordion.Content>
 		</Accordion.Item>
+		<Accordion.Item value="item-5">
+			<Accordion.Trigger>The camera makes a hissing noise</Accordion.Trigger>
+			<Accordion.Content class="flex flex-col gap-4 text-balance">
+				<p>
+					A hiss or high-pitched tone (produced by the capacitors on the PCB) can be caused by a third-party charger.
+					Some charging bricks, especially fast chargers rated for high wattages, don't deliver power cleanly at the low
+					power the camera draws.
+				</p>
+			</Accordion.Content>
+		</Accordion.Item>
 	</Accordion.Root>
 </section>
 
