@@ -894,6 +894,9 @@
 			streamEnded={streamHandle?.ended ?? false}
 			showMuteButton={streamHandle?.audioActive ?? false}
 			audioMuted={streamHandle?.audioMuted ?? true}
+			dropping={streamHandle?.dropping ?? false}
+			{relayCommInstance}
+			{productId}
 			onAudioToggle={() => {
 				if (!streamHandle) return;
 				streamHandle.setupAudio(audioUnlockEl);

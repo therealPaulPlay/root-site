@@ -6,6 +6,7 @@ export class StreamManager {
 	#ended = $state(false);
 	#audioActive = $state(false);
 	#audioMuted = $state(true);
+	#dropping = $state(false); // Whether chunks are being dropped (by the product)
 	#videoStarted = false;
 	#initReceived = false;
 
@@ -28,6 +29,9 @@ export class StreamManager {
 	}
 	get ended() {
 		return this.#ended;
+	}
+	get dropping() {
+		return this.#dropping;
 	}
 	get audioActive() {
 		return this.#audioActive;
@@ -128,6 +132,7 @@ export class StreamManager {
 		}
 		this.#videoStarted = false;
 		this.#initReceived = false;
+		this.#dropping = false;
 
 		// Audio
 		if (this.#audioContext) {
@@ -200,6 +205,7 @@ export class StreamManager {
 			);
 
 		this.#resetVideoStaleTimeout();
+		this.#dropping = payload.dropping;
 		this.#mediaSourceManager?.appendChunk(payload.chunk);
 		this.#correctVideoDrift();
 	};

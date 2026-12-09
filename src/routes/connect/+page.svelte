@@ -298,7 +298,7 @@
 			{#if updateStatuses[product.id]?.status && updateStatuses[product.id]?.status !== "up-to-date"}
 				<span
 					transition:fade={{ duration: 150 }}
-					class="absolute top-4 z-1 inline-flex h-fit items-center gap-1 overflow-hidden border bg-background px-2 py-1 text-xs uppercase max-lg:right-4 lg:left-4"
+					class="absolute top-4 left-4 z-1 inline-flex h-fit items-center gap-1 overflow-hidden border bg-background px-2 py-1 text-xs uppercase"
 				>
 					<RiDownload2Line class="size-3! shrink-0" />
 					<p class="truncate">{updateStatuses[product.id]?.status?.replaceAll("-", " ")}</p>
@@ -310,6 +310,9 @@
 				streamLoading={stream?.loading ?? true}
 				streamEnded={stream?.ended ?? false}
 				showControls={false}
+				dropping={stream?.dropping ?? false}
+				{relayCommInstance}
+				productId={product.id}
 			/>
 		</div>
 		<div class="flex h-fit grow overflow-hidden p-4 text-nowrap max-lg:items-center">

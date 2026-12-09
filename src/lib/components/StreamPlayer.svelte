@@ -4,8 +4,10 @@
 		RiVolumeMuteLine,
 		RiFullscreenLine,
 		RiFullscreenExitLine,
-		RiErrorWarningLine
+		RiErrorWarningLine,
+		RiSignalWifiErrorLine
 	} from "svelte-remixicon";
+	import ConnectionSpeedDialog from "./ConnectionSpeedDialog.svelte";
 	import Button from "./ui/button/button.svelte";
 	import Spinner from "./ui/spinner/spinner.svelte";
 	import { fade } from "svelte/transition";
@@ -20,6 +22,9 @@
 		streamEnded = false,
 		showMuteButton = false,
 		showControls = true,
+		dropping = false,
+		relayCommInstance,
+		productId,
 		onAudioToggle = () => {}
 	} = $props();
 
@@ -28,6 +33,7 @@
 	let isFullscreen = $state(false);
 	let controlsOverlayVisible = $state(false);
 	let controlsOverlayTimeout = null;
+	let connectionSpeedDialogOpen = $state(false);
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -89,10 +95,32 @@
 			}}
 		></video>
 	{/if}
+	{#if dropping}
+		<!-- Visible when the product's WiFi connection is slow -->
+		<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
+		<div
+			class="absolute z-1 text-foreground {isFullscreen ? 'top-6 right-6' : 'top-4 right-4'}"
+			transition:fade={{ duration: 150 }}
+			onpointerdown={(e) => e.stopPropagation()}
+			onpointerup={(e) => e.stopPropagation()}
+			onclick={(e) => e.stopPropagation()}
+		>
+			<Button
+				onclick={() => {
+					isFullscreen = false; // The dialog would open behind the fullscreen player
+					connectionSpeedDialogOpen = true;
+				}}
+				class="px-3"
+				variant="outline"
+			>
+				<RiSignalWifiErrorLine class="size-4" />
+			</Button>
+		</div>
+	{/if}
 	{#if showControls}
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div
-			class="absolute {isFullscreen
+			class="absolute z-1 text-foreground {isFullscreen
 				? 'right-6 bottom-6'
 				: 'right-4 bottom-4'} flex gap-2 transition-opacity duration-150"
 			class:opacity-0={!controlsOverlayVisible}
@@ -121,3 +149,5 @@
 		</div>
 	{/if}
 </div>
+
+<ConnectionSpeedDialog {relayCommInstance} {productId} bind:open={connectionSpeedDialogOpen} />
