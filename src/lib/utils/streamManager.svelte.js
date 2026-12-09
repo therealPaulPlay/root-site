@@ -214,6 +214,7 @@ export class StreamManager {
 		if (error) return console.error("Protocol error for audio chunk:", error.message);
 		if (!payload.success) return this.#handleChunkError(payload, "Audio stream error", false);
 		if (!this.#audioActive) this.#audioActive = true;
+		this.#dropping = payload.dropping;
 
 		// Audio timeout to evaluate whether or not audio is active
 		clearTimeout(this.#audioTimeout);
