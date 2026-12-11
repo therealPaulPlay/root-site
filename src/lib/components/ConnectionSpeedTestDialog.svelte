@@ -13,8 +13,8 @@
 
 	let isStarting = $state(false);
 	let isTesting = $state(false);
-	let connectionSpeed = $state(null);
 	let speedTestResultOpen = $state(false);
+	let testResult = $state(null);
 	let resultTimeout;
 
 	const bpsToMbps = (bps) => Math.round(100 * (bps / 1_000_000)) / 100;
@@ -26,7 +26,7 @@
 			toast.error("Failed to test connection speed: " + (error?.message || payload.error || "Unknown error"));
 			return;
 		}
-		connectionSpeed = payload.connectionSpeed;
+		testResult = payload.result;
 		speedTestResultOpen = true;
 	}
 
@@ -91,15 +91,15 @@
 		<div class="space-y-2 text-sm">
 			<div class="flex justify-between">
 				<span class="text-muted-foreground">Upload</span>
-				<span>{bpsToMbps(connectionSpeed.uploadBps).toLocaleString()} Mbps</span>
+				<span>{bpsToMbps(testResult.uploadBps).toLocaleString()} Mbps</span>
 			</div>
 			<div class="flex justify-between">
 				<span class="text-muted-foreground">Download</span>
-				<span>{bpsToMbps(connectionSpeed.downloadBps).toLocaleString()} Mbps</span>
+				<span>{bpsToMbps(testResult.downloadBps).toLocaleString()} Mbps</span>
 			</div>
 			<div class="flex justify-between">
 				<span class="text-muted-foreground">Access point</span>
-				<span class="select-text">{connectionSpeed.accessPointBSSID || "N/A"}</span>
+				<span class="select-text">{testResult.accessPointBSSID}</span>
 			</div>
 		</div>
 	</Dialog.Content>
