@@ -435,7 +435,7 @@
 				{#if cluster.events.length === 1}
 					<div transition:slide={{ duration: 250 }}>{@render eventItem(cluster.events[0])}</div>
 				{:else if cluster.events.length > 1}
-					{@const expanded = expandedStacks.has(cluster.id)}
+					{const expanded = $derived(expandedStacks.has(cluster.id))}
 					<div class="relative" transition:slide={{ duration: 250 }}>
 						{#if expanded}
 							<div

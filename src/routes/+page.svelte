@@ -243,8 +243,8 @@
 	</div>
 	<div class="relative m-6 min-h-33 flex-1 overflow-hidden max-lg:h-30 lg:m-8">
 		{#snippet eyeSnippet(id)}
-			{@const pupilId = `pupil-${id}`}
-			{@const innerPupilId = `inner-pupil-${id}`}
+			{const pupilId = `pupil-${id}`}
+			{const innerPupilId = `inner-pupil-${id}`}
 			<svg viewBox="0 0 120 90" class="h-8 w-12">
 				<defs>
 					<clipPath id="eyeClip{id}">

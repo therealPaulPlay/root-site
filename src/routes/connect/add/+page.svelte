@@ -235,8 +235,7 @@
 
 			{#if step == 2}
 				<p class="max-w-3xl">
-					Click "OPEN BLUETOOTH" and select your new ROOT product from the popup. Ensure Bluetooth is enabled on your
-					device.
+					Click "OPEN BLUETOOTH" and select your new ROOT product. Ensure your device has Bluetooth enabled.
 				</p>
 				<Button
 					class="mt-4 w-fit"

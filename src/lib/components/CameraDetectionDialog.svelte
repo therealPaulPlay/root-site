@@ -51,8 +51,8 @@
 					/>
 					{#if imgW && imgH && event.videoDetection?.modelSize}
 						{#each event.videoDetection.boxes ?? [] as box, i}
-							{@const b = modelBoxToPercent(box, event.videoDetection.modelSize)}
-							{@const color = COLORS[i % COLORS.length]}
+							{const b = $derived(modelBoxToPercent(box, event.videoDetection.modelSize))}
+							{const color = COLORS[i % COLORS.length]}
 							<div
 								class="pointer-events-none absolute border-2"
 								style:left="{b.left}%"

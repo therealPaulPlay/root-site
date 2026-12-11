@@ -117,8 +117,8 @@
 					class="absolute -inset-50 flex -rotate-25 flex-col gap-2 bg-background text-neutral-300 select-none dark:text-neutral-700"
 				>
 					{#each Array(30) as _, i}
-						{@const words = ["REPAIRABILITY", "OPEN SOURCE", "SECURITY", "PRIVACY", "ROOT ACCESS", "FULL OWNERSHIP"]}
-						{@const word = words[i % words.length]}
+						{const words = ["REPAIRABILITY", "OPEN SOURCE", "SECURITY", "PRIVACY", "ROOT ACCESS", "FULL OWNERSHIP"]}
+						{const word = words[i % words.length]}
 						<div class="flex gap-[1ch] whitespace-nowrap">
 							<div class="scroll-line" style="animation-duration: {150 + (i % 3) * 30}s">
 								{#each Array(10) as _}

@@ -2,7 +2,13 @@
 	import Button, { buttonVariants } from "$lib/components/ui/button/button.svelte";
 	import Input from "$lib/components/ui/input/input.svelte";
 	import Spinner from "$lib/components/ui/spinner/spinner.svelte";
-	import { getAllProducts, moveProduct, removeProduct, saveProduct } from "$lib/utils/pairedProductsStorage";
+	import {
+		getAllProducts,
+		getProduct,
+		moveProduct,
+		removeProduct,
+		saveProduct
+	} from "$lib/utils/pairedProductsStorage";
 	import { createRelayInstance } from "$lib/utils/createRelayInstance";
 	import { onMount } from "svelte";
 	import {
@@ -83,9 +89,12 @@
 		}
 	}
 
+	const productObservers = {};
+
 	// Observe product visibility and start/stop streams accordingly
 	function observeProduct(productId) {
-		return (element) => {
+		// Products that are already observed keep their observer
+		return (productObservers[productId] ??= (element) => {
 			const observer = new IntersectionObserver(([entry]) => {
 				if (entry.isIntersecting) {
 					visibleProducts.add(productId);
@@ -102,10 +111,11 @@
 			observer.observe(element);
 			return () => {
 				observer.disconnect();
+				delete productObservers[productId];
 				visibleProducts.delete(productId);
 				stopProductStream(productId);
 			};
-		};
+		});
 	}
 
 	async function loadUpdateStatus(productId) {
@@ -128,9 +138,10 @@
 		}
 	}
 
-	// Auto-open CameraView from notification tap query params
 	let lastHandledQuery = null;
 	let queryActionTimeout;
+
+	// Auto-open CameraView from notification tap query params
 	$effect(() => {
 		const paramProductId = page.url.searchParams.get("product-id");
 		const query = page.url.search;
@@ -178,11 +189,8 @@
 				toast.error(`Failed to rename product ${product.id}: ` + (response.error || "Unknown error"));
 				return;
 			}
-			const local = products.find((p) => p.id === product.id);
-			if (local) {
-				local.name = response.alias;
-				saveProduct(local);
-			}
+			saveProduct({ ...getProduct(product.id), name: response.alias });
+			products = getAllProducts();
 			delete renameDialogOpen[product.id];
 		} catch (error) {
 			toast.error(`Failed to rename product ${product.id}: ` + error.message);
@@ -218,10 +226,8 @@
 	}
 
 	function moveProductInView(index, isUp) {
-		const targetIndex = index + (isUp ? -1 : 1);
-		if (targetIndex < 0 || targetIndex >= products.length) return;
 		moveProduct(products[index].id, isUp);
-		[products[index], products[targetIndex]] = [products[targetIndex], products[index]];
+		products = getAllProducts();
 	}
 
 	function cleanupProductState(productId) {
@@ -277,9 +283,9 @@
 </div>
 
 {#snippet productItem(product, index)}
-	{@const isRenameDialogOpen = renameDialogOpen[product.id] ?? false}
-	{@const isRemoveDialogOpen = removeDialogOpen[product.id] ?? false}
-	{@const stream = streamHandles[product.id]}
+	{const isRenameDialogOpen = $derived(renameDialogOpen[product.id] ?? false)}
+	{const isRemoveDialogOpen = $derived(removeDialogOpen[product.id] ?? false)}
+	{const stream = $derived(streamHandles[product.id])}
 	<!-- svelte-ignore a11y_click_events_have_key_events -->
 	<div
 		class="relative flex h-fit min-h-32 w-full shrink-0 border-y max-lg:flex-wrap {updateStatuses[product.id]
@@ -313,6 +319,7 @@
 				dropping={stream?.dropping ?? false}
 				{relayCommInstance}
 				productId={product.id}
+				onRestartStream={() => stream?.restart()}
 			/>
 		</div>
 		<div class="flex h-fit grow overflow-hidden p-4 text-nowrap max-lg:items-center">
@@ -455,7 +462,7 @@
 </div>
 
 {#if activeProductId}
-	{@const activeProduct = products.find((p) => p.id === activeProductId)}
+	{const activeProduct = $derived(products.find((p) => p.id === activeProductId))}
 	{#if activeProduct}
 		<CameraView
 			productId={activeProductId}

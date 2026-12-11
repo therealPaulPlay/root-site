@@ -109,7 +109,7 @@
 		onpointerleave={handlePointerLeave}
 	>
 		{#each [25, 50, 75] as gridVal}
-			{@const gridY = yScale(gridVal, 100) + 0.5}
+			{const gridY = yScale(gridVal, 100) + 0.5}
 			<line
 				x1={padding.left}
 				y1={gridY}
@@ -141,7 +141,7 @@
 		{/if}
 
 		{#if hoveredTimestamp}
-			{@const hoverX = Math.round(xScale(hoveredTimestamp)) + 0.5}
+			{const hoverX = $derived(Math.round(xScale(hoveredTimestamp)) + 0.5)}
 			{#if hoverX >= padding.left && hoverX <= containerWidth - padding.right}
 				<line
 					x1={hoverX}

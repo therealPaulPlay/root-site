@@ -897,6 +897,7 @@
 			dropping={streamHandle?.dropping ?? false}
 			{relayCommInstance}
 			{productId}
+			onRestartStream={() => streamHandle?.restart()}
 			onAudioToggle={() => {
 				if (!streamHandle) return;
 				streamHandle.setupAudio(audioUnlockEl);

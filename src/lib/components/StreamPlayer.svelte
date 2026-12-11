@@ -7,7 +7,7 @@
 		RiErrorWarningLine,
 		RiSignalWifiErrorLine
 	} from "svelte-remixicon";
-	import ConnectionSpeedDialog from "./ConnectionSpeedDialog.svelte";
+	import ConnectionSpeedTestDialog from "./ConnectionSpeedTestDialog.svelte";
 	import Button from "./ui/button/button.svelte";
 	import Spinner from "./ui/spinner/spinner.svelte";
 	import { fade } from "svelte/transition";
@@ -25,7 +25,8 @@
 		dropping = false,
 		relayCommInstance,
 		productId,
-		onAudioToggle = () => {}
+		onAudioToggle = () => {},
+		onRestartStream = () => {}
 	} = $props();
 
 	const isPortrait = new MediaQuery("(orientation: portrait)");
@@ -33,7 +34,7 @@
 	let isFullscreen = $state(false);
 	let controlsOverlayVisible = $state(false);
 	let controlsOverlayTimeout = null;
-	let connectionSpeedDialogOpen = $state(false);
+	let speedTestConfirmationOpen = $state(false);
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -68,6 +69,9 @@
 	}}
 >
 	{#if streamLoading || streamEnded}
+		{#if snapshotSrc}
+			<img src={snapshotSrc} alt="" class="absolute inset-0 h-full w-full object-cover opacity-50" />
+		{/if}
 		<div class="absolute inset-0 flex h-full w-full items-center justify-center">
 			{#if streamLoading}
 				<Spinner class="size-8" />
@@ -75,9 +79,6 @@
 				<RiErrorWarningLine class="size-8" />
 			{/if}
 		</div>
-		{#if snapshotSrc}
-			<img src={snapshotSrc} alt="" class="absolute inset-0 h-full w-full object-cover opacity-50" />
-		{/if}
 	{/if}
 	<!-- disableRemotePlayback required on iOS -->
 	{#if videoMountTarget !== undefined}
@@ -99,7 +100,7 @@
 		<!-- Visible when the product's WiFi connection is slow -->
 		<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
 		<div
-			class="absolute z-1 text-foreground {isFullscreen ? 'top-6 right-6' : 'top-4 right-4'}"
+			class="absolute z-1 transform-gpu text-foreground {isFullscreen ? 'top-6 right-6' : 'top-4 right-4'}"
 			transition:fade={{ duration: 150 }}
 			onpointerdown={(e) => e.stopPropagation()}
 			onpointerup={(e) => e.stopPropagation()}
@@ -108,7 +109,7 @@
 			<Button
 				onclick={() => {
 					isFullscreen = false; // The dialog would open behind the fullscreen player
-					connectionSpeedDialogOpen = true;
+					speedTestConfirmationOpen = true;
 				}}
 				class="px-3"
 				variant="outline"
@@ -120,7 +121,7 @@
 	{#if showControls}
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div
-			class="absolute z-1 text-foreground {isFullscreen
+			class="absolute z-1 transform-gpu text-foreground {isFullscreen
 				? 'right-6 bottom-6'
 				: 'right-4 bottom-4'} flex gap-2 transition-opacity duration-150"
 			class:opacity-0={!controlsOverlayVisible}
@@ -150,4 +151,4 @@
 	{/if}
 </div>
 
-<ConnectionSpeedDialog {relayCommInstance} {productId} bind:open={connectionSpeedDialogOpen} />
+<ConnectionSpeedTestDialog {relayCommInstance} {productId} bind:speedTestConfirmationOpen {onRestartStream} />
