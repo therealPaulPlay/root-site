@@ -105,7 +105,7 @@
 	<div class="flex items-center justify-between gap-4 border p-4">
 		<div class="pr-6">
 			<Label class="text-base">Recording sound</Label>
-			<p class="text-sm text-muted-foreground">Play sound when recording or streaming.</p>
+			<p class="text-sm text-muted-foreground">Play a sound when recording or streaming.</p>
 		</div>
 		<Switch
 			onCheckedChange={toggleRecordingSound}
