@@ -2,6 +2,14 @@
 	import * as Dialog from "$lib/components/ui/dialog";
 	import { collectedLogs } from "$lib/state/logs.svelte";
 	import { buttonVariants } from "./ui/button";
+	import { RiAlertLine, RiSpam2Line, RiInformationLine, RiTerminalLine } from "svelte-remixicon";
+
+	const icons = {
+		log: RiTerminalLine,
+		info: RiInformationLine,
+		warn: RiAlertLine,
+		error: RiSpam2Line
+	};
 </script>
 
 <Dialog.Root>
@@ -22,7 +30,11 @@
 			>
 				{#if collectedLogs.length}
 					{#each collectedLogs as log}
-						<p class="select-text">{log}</p>
+						{@const Icon = icons[log.level]}
+						<p class="flex gap-2 select-text">
+							<Icon class="mt-0.5 size-3 shrink-0 text-muted-foreground" />
+							<span class="min-w-0">{log.message}</span>
+						</p>
 					{/each}
 				{:else}
 					<p>No logs collected in this session.</p>

@@ -14,7 +14,7 @@
 					originals[i].apply(console, args);
 
 					// Capture and stringify the message
-					const messages = args
+					const message = args
 						.map((a) => {
 							if (a instanceof Error) return a.message;
 							if (typeof a === "object" && a !== null)
@@ -26,7 +26,7 @@
 						.join(" ");
 
 					// Push log
-					collectedLogs.push(`${method.slice(0, 1).toUpperCase() + method.slice(1)}: ${messages}`);
+					collectedLogs.push({ level: method, message });
 
 					// Truncate to 250, remove oldest and keep newest
 					if (collectedLogs.length > 250) collectedLogs.splice(0, collectedLogs.length - 250);
