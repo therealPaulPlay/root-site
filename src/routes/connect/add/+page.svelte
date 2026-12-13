@@ -27,7 +27,7 @@
 	import QrCode from "svelte-qrcode";
 	import Spinner from "$lib/components/ui/spinner/spinner.svelte";
 	import { onDestroy, onMount } from "svelte";
-	import { OFFICIAL_RELAY_DOMAIN } from "$lib/config.js";
+	import { OFFICIAL_RELAY_DOMAIN, RELAY_KEY } from "$lib/config.js";
 	import IframeDialog from "$lib/components/IframeDialog.svelte";
 	import QRViewfinder from "$lib/components/QRViewfinder.svelte";
 	import WebBluetoothUnsupportedDialog from "$lib/components/WebBluetoothUnsupportedDialog.svelte";
@@ -518,7 +518,7 @@
 									if (relayDomain.endsWith("/")) relayDomain = relayDomain.slice(0, -1);
 
 									const session = await sessionFromProductP256(currentProductId);
-									const payload = await session.encrypt(encode({ relayDomain }));
+									const payload = await session.encrypt(encode({ relayDomain, relayKey: RELAY_KEY }));
 
 									await bluetoothInstance.writeAndRead("relaySet", {
 										deviceId: localStorage.getItem("deviceId"),

@@ -116,7 +116,7 @@
 	<div class="flex items-center justify-between gap-4 border p-4">
 		<div class="pr-6">
 			<Label class="text-base">Flip camera</Label>
-			<p class="text-sm text-muted-foreground">Rotate video by 180 degrees.</p>
+			<p class="text-sm text-muted-foreground">Rotate the video by 180 degrees.</p>
 		</div>
 		<Switch onCheckedChange={toggleCameraFlip} disabled={loading.is("flip")} bind:checked={cameraFlipEnabled} />
 	</div>

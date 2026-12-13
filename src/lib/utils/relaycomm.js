@@ -12,8 +12,9 @@ export class RelayComm {
 	#hasConnected = false;
 	#onConnectQueue = [];
 
-	constructor(relayDomain, deviceId) {
+	constructor(relayDomain, relayKey, deviceId) {
 		this.relayDomain = relayDomain;
+		this.relayKey = relayKey;
 		this.deviceId = deviceId;
 		this.#client = new Client({ selfId: deviceId, keyStore: pairedProductsKeyStore });
 	}
@@ -45,7 +46,10 @@ export class RelayComm {
 		this.#intentionalDisconnect = false;
 
 		return new Promise((resolve) => {
-			this.#ws = new WebSocket(`wss://${this.relayDomain}/ws?client-id=${this.deviceId}`);
+			const url = new URL(`wss://${this.relayDomain}/ws`);
+			url.searchParams.set("client-id", this.deviceId);
+			url.searchParams.set("key", this.relayKey);
+			this.#ws = new WebSocket(url);
 			this.#ws.onopen = () => {
 				if (this.#reconnectAttempt > 1) toast.info("Reconnected!");
 				this.#hasConnected = true;

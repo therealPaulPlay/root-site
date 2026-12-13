@@ -1,5 +1,5 @@
 <script>
-	import { RiDownload2Line } from "svelte-remixicon";
+	import { RiDownload2Line, RiExternalLinkLine } from "svelte-remixicon";
 	import Button from "./ui/button/button.svelte";
 	import Label from "./ui/label/label.svelte";
 	import Spinner from "./ui/spinner/spinner.svelte";
@@ -85,9 +85,9 @@
 				{#if updateStatus.currentVersion}
 					<div class="flex justify-between">
 						<span class="text-muted-foreground">Version</span>
-						<button ondblclick={() => updateStatus.currentVersion !== "dev" && (devDialogOpen = true)}
-							>{updateStatus.currentVersion}</button
-						>
+						<button ondblclick={() => updateStatus.currentVersion !== "dev" && (devDialogOpen = true)}>
+							{updateStatus.currentVersion}
+						</button>
 					</div>
 				{/if}
 				{#if updateStatus.status}
@@ -111,12 +111,21 @@
 				{#if updateStatus.scheduledFor}
 					<div class="flex justify-between">
 						<span class="text-muted-foreground">Scheduled</span>
-						<span
-							>{new Date(updateStatus.scheduledFor).toLocaleString(undefined, {
+						<span>
+							{new Date(updateStatus.scheduledFor).toLocaleString(undefined, {
 								dateStyle: "short",
 								timeStyle: "short"
-							})}</span
-						>
+							})}
+						</span>
+					</div>
+				{/if}
+				<!-- Quick sanity check that the URL starts with https (not e.g. javascript:)-->
+				{#if updateStatus.availableVersion && updateStatus.releaseNotesUrl?.startsWith("https://")}
+					<div class="flex justify-between">
+						<span class="text-muted-foreground">What's new</span>
+						<a class="inline-flex items-center gap-1 underline" target="_blank" href={updateStatus.releaseNotesUrl}>
+							Release notes <RiExternalLinkLine class="size-4" />
+						</a>
 					</div>
 				{/if}
 				{#if updateStatus.error}
@@ -224,9 +233,9 @@
 	<AlertDialog.Content>
 		<AlertDialog.Header>
 			<AlertDialog.Title>Switch to dev version?</AlertDialog.Title>
-			<AlertDialog.Description
-				>This sets the firmware version to dev and checks for updates. This allows for installing in-dev updates.</AlertDialog.Description
-			>
+			<AlertDialog.Description>
+				This sets the firmware version to dev and checks for updates. This allows for installing in-dev updates.
+			</AlertDialog.Description>
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
 			<AlertDialog.Cancel disabled={loading.is("setVersionDev")}>Cancel</AlertDialog.Cancel>
@@ -242,9 +251,9 @@
 	<AlertDialog.Content>
 		<AlertDialog.Header>
 			<AlertDialog.Title>Install update?</AlertDialog.Title>
-			<AlertDialog.Description
-				>Do not unplug or otherwise turn off the product until the update is completed.</AlertDialog.Description
-			>
+			<AlertDialog.Description>
+				Do not unplug or otherwise turn off the product until the update is completed.
+			</AlertDialog.Description>
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
 			<AlertDialog.Cancel disabled={loading.is("update")}>Cancel</AlertDialog.Cancel>
