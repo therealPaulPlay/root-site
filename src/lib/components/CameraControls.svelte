@@ -1,12 +1,20 @@
 <script>
-	import { buttonVariants } from "./ui/button/button.svelte";
+	import Button, { buttonVariants } from "./ui/button/button.svelte";
 	import Label from "./ui/label/label.svelte";
 	import Spinner from "./ui/spinner/spinner.svelte";
 	import * as AlertDialog from "$lib/components/ui/alert-dialog";
 	import * as Dialog from "$lib/components/ui/dialog";
 	import * as ToggleGroup from "$lib/components/ui/toggle-group";
 	import * as Slider from "$lib/components/ui/slider";
-	import { RiCheckLine, RiCloseLine, RiFileShredLine, RiInformationLine, RiRestartLine } from "svelte-remixicon";
+	import {
+		RiCheckLine,
+		RiCloseLine,
+		RiFileShredLine,
+		RiInformationLine,
+		RiNotificationLine,
+		RiNotificationOffLine,
+		RiRestartLine
+	} from "svelte-remixicon";
 	import Switch from "./ui/switch/switch.svelte";
 	import SwipeAction from "./SwipeAction.svelte";
 	import { vibrate } from "$lib/utils/haptics";
@@ -19,7 +27,8 @@
 
 	let {
 		loading,
-		eventTypes = [],
+		availableEventDetectionTypes = [],
+		mutedEventDetectionTypes = [],
 		restartDialogOpen = $bindable(false),
 		resetDialogOpen = $bindable(false),
 		removeDeviceDialogOpen = $bindable({}),
@@ -29,7 +38,8 @@
 		toggleNotifications = () => {},
 		updateNotificationCooldown = () => {},
 		toggleEventDetection = () => {},
-		updateEventDetectionTypes = () => {},
+		updateEnabledEventDetectionTypes = () => {},
+		toggleMutedEventDetectionType = () => {},
 		removeDevice = () => {},
 		restartProduct = () => {},
 		resetProduct = () => {},
@@ -37,7 +47,7 @@
 		recordingSoundEnabled = $bindable(),
 		cameraFlipEnabled = $bindable(),
 		eventDetectionEnabled = $bindable(),
-		eventDetectionTypes = $bindable([]),
+		enabledEventDetectionTypes = $bindable([]),
 		notificationsEnabled = $bindable(),
 		notificationCooldown = $bindable(0),
 		devices = []
@@ -136,23 +146,37 @@
 		<div class:opacity-50={!eventDetectionEnabled} class:pointer-events-none={!eventDetectionEnabled}>
 			<ToggleGroup.Root
 				type="multiple"
-				bind:value={eventDetectionTypes}
+				bind:value={enabledEventDetectionTypes}
 				onValueChange={() => {
 					vibrate.light();
-					updateEventDetectionTypes();
+					updateEnabledEventDetectionTypes();
 				}}
-				variant="outline"
 				spacing={2}
 				class="of-left of-right no-scrollbar max-w-full overflow-x-auto"
 			>
-				{#each eventTypes as type}
-					<ToggleGroup.Item value={type.value} class="gap-2">
-						{type.label}
-						{#if eventDetectionTypes.includes(type.value)}<RiCheckLine class="size-4" />{/if}
-					</ToggleGroup.Item>
+				{#each availableEventDetectionTypes as type}
+					<div class="flex shrink-0 border">
+						<ToggleGroup.Item value={type.value} class="gap-2">
+							{type.label}
+							{#if enabledEventDetectionTypes.includes(type.value)}<RiCheckLine class="size-4" />{/if}
+						</ToggleGroup.Item>
+						<div class="border-l"></div>
+						<Button
+							variant="ghost"
+							size="icon"
+							class="justify-center"
+							onclick={() => toggleMutedEventDetectionType(type.value)}
+						>
+							{#if mutedEventDetectionTypes.includes(type.value)}
+								<RiNotificationOffLine class="size-4" />
+							{:else}
+								<RiNotificationLine class="size-4" />
+							{/if}
+						</Button>
+					</div>
 				{/each}
 			</ToggleGroup.Root>
-			{#if eventTypes.length === 0}
+			{#if availableEventDetectionTypes.length === 0}
 				<div class="border p-4 text-center text-sm text-muted-foreground">
 					{loading.is("eventDetection") ? "Event types loading..." : "No event types available."}
 				</div>

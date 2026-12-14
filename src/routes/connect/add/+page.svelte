@@ -1,5 +1,6 @@
 <script>
-	import { goto } from "$app/navigation";
+	import { goto, pushState } from "$app/navigation";
+	import { page } from "$app/state";
 	import Button, { buttonVariants } from "$lib/components/ui/button/button.svelte";
 	import Input from "$lib/components/ui/input/input.svelte";
 	import Label from "$lib/components/ui/label/label.svelte";
@@ -82,6 +83,15 @@
 	// Dialogs
 	let alreadyPairedDialogOpen = $state(false);
 	let wifiConnectDialogOpen = $state(false);
+	let abortDialogOpen = $state(false);
+
+	// Show abort dialog on Android back gesture (shallow routing)
+	$effect(() => {
+		if (step > 1 && !page.state.setupGuard) {
+			abortDialogOpen = true;
+			pushState("", { setupGuard: true });
+		}
+	});
 
 	// Busy state
 	let currentlyConnectingViaBle = $state(false);
@@ -304,7 +314,7 @@
 
 			{#if step == 3}
 				<p class="max-w-3xl">
-					Point your ROOT camera at the QR code from roughly half a meter away. Then, click "START SCANNING".
+					Point your ROOT camera at the QR code from at least half a meter away. Then, click "START SCANNING".
 				</p>
 				<div class="mt-4 space-y-8">
 					<div class="flex items-center gap-3">
@@ -558,7 +568,7 @@
 		{#if step == 1}
 			<Button variant="outline" onclick={() => goto("/connect")}><RiArrowLeftLine class="h-4! w-4!" />Abort</Button>
 		{:else}
-			<AlertDialog.Root>
+			<AlertDialog.Root bind:open={abortDialogOpen}>
 				<AlertDialog.Trigger class={buttonVariants({ variant: "outline" })}>
 					<RiArrowLeftLine class="h-4! w-4!" />Abort
 				</AlertDialog.Trigger>
@@ -584,6 +594,7 @@
 		<Button
 			disabled={!stepConditionMet}
 			onclick={() => {
+				if (step === 1) pushState("", { setupGuard: true });
 				if (step < stepAmount) step++;
 				else goto("/connect");
 			}}

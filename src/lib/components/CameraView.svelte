@@ -65,8 +65,9 @@
 	let recordingSoundEnabled = $state(false);
 	let cameraFlipEnabled = $state(false);
 	let eventDetectionEnabled = $state(false);
-	let eventDetectionTypes = $state([]);
-	let eventTypes = $state([]);
+	let enabledEventDetectionTypes = $state([]);
+	let mutedEventDetectionTypes = $state([]);
+	let availableEventDetectionTypes = $state([]);
 	let notificationsEnabled = $state(false);
 	let notificationCooldown = $state(0);
 
@@ -251,7 +252,7 @@
 				return;
 			}
 			initialEventsLoaded = true;
-			const incoming = response.events || [];
+			const incoming = response.events;
 			if (eventsNextCursor > 0) {
 				// Positional cursors can drift when events are added or purged between pages, deduplicate
 				const known = new Set(events.map((e) => e.id));
@@ -577,8 +578,9 @@
 				return;
 			}
 			eventDetectionEnabled = response.enabled;
-			eventDetectionTypes = response.enabledTypes || [];
-			eventTypes = response.availableEventTypes || [];
+			enabledEventDetectionTypes = confirmedEnabledEventDetectionTypes = response.enabledTypes;
+			mutedEventDetectionTypes = confirmedMutedEventDetectionTypes = response.mutedTypes;
+			availableEventDetectionTypes = response.availableTypes;
 		} catch (error) {
 			toast.error("Failed to load event detection config: " + error.message);
 			console.error("Failed to load event detection config:", error);
@@ -608,27 +610,53 @@
 		}
 	}
 
-	let previousEventDetectionTypes = [];
+	let confirmedEnabledEventDetectionTypes = []; // As last returned by the product
+	let enabledEventDetectionTypesChangeCount = 0;
 
-	async function updateEventDetectionTypes() {
-		loading.set("eventDetectionTypes", true);
-		previousEventDetectionTypes = [...eventDetectionTypes];
+	async function updateEnabledEventDetectionTypes() {
+		const change = ++enabledEventDetectionTypesChangeCount;
 		try {
 			const response = await relayCommInstance.request(productId, "setEventDetectionTypes", {
-				enabledTypes: eventDetectionTypes
+				enabledTypes: enabledEventDetectionTypes
 			});
 			if (!response.success) {
-				eventDetectionTypes = previousEventDetectionTypes;
-				toast.error("Failed to set event detection types: " + (response.error || "Unknown error"));
+				toast.error("Failed to set enabled event detection types: " + (response.error || "Unknown error"));
 				return;
 			}
-			eventDetectionTypes = response.enabledTypes || [];
+			confirmedEnabledEventDetectionTypes = response.enabledTypes;
 		} catch (error) {
-			eventDetectionTypes = previousEventDetectionTypes;
 			toast.error("Failed to update event detection types: " + error.message);
 			console.error("Failed to update event detection types:", error);
 		} finally {
-			loading.set("eventDetectionTypes", false);
+			// Ensure a revert doesn't overwrite a newer change
+			if (change === enabledEventDetectionTypesChangeCount)
+				enabledEventDetectionTypes = confirmedEnabledEventDetectionTypes;
+		}
+	}
+
+	let confirmedMutedEventDetectionTypes = []; // As last returned by the product
+	let mutedEventDetectionTypesChangeCount = 0;
+
+	async function toggleMutedEventDetectionType(type) {
+		const change = ++mutedEventDetectionTypesChangeCount;
+		mutedEventDetectionTypes = mutedEventDetectionTypes.includes(type)
+			? mutedEventDetectionTypes.filter((t) => t !== type)
+			: [...mutedEventDetectionTypes, type];
+		try {
+			const response = await relayCommInstance.request(productId, "setMutedEventDetectionTypes", {
+				mutedTypes: mutedEventDetectionTypes
+			});
+			if (!response.success) {
+				toast.error("Failed to set muted event detection types: " + (response.error || "Unknown error"));
+				return;
+			}
+			confirmedMutedEventDetectionTypes = response.mutedTypes;
+		} catch (error) {
+			toast.error("Failed to update muted event detection types: " + error.message);
+			console.error("Failed to update muted event detection types:", error);
+		} finally {
+			// Ensure a revert doesn't overwrite a newer change
+			if (change === mutedEventDetectionTypesChangeCount) mutedEventDetectionTypes = confirmedMutedEventDetectionTypes;
 		}
 	}
 
@@ -641,7 +669,7 @@
 				return;
 			}
 			notificationsEnabled = response.enabled;
-			notificationCooldown = response.cooldownMinutes;
+			notificationCooldown = confirmedNotificationCooldown = response.cooldownMinutes;
 		} catch (error) {
 			toast.error("Failed to load notification status: " + error.message);
 			console.error("Failed to load notification status:", error);
@@ -684,27 +712,26 @@
 		}
 	}
 
-	let previousCooldown = 0;
+	let confirmedNotificationCooldown = 0; // As last returned/confirmed by the product
+	let notificationCooldownChangeCount = 0;
 
 	async function updateNotificationCooldown() {
-		loading.set("notificationCooldown", true);
-		previousCooldown = notificationCooldown;
+		const change = ++notificationCooldownChangeCount;
 		try {
 			const response = await relayCommInstance.request(productId, "setNotificationCooldown", {
 				cooldownMinutes: notificationCooldown
 			});
 			if (!response.success) {
-				notificationCooldown = previousCooldown;
 				toast.error("Failed to update notification cooldown: " + (response.error || "Unknown error"));
 				return;
 			}
-			notificationCooldown = response.cooldownMinutes;
+			confirmedNotificationCooldown = response.cooldownMinutes;
 		} catch (error) {
-			notificationCooldown = previousCooldown;
 			toast.error("Failed to update notification cooldown: " + error.message);
 			console.error("Failed to update notification cooldown:", error);
 		} finally {
-			loading.set("notificationCooldown", false);
+			// Ensure a revert doesn't overwrite a newer change
+			if (change === notificationCooldownChangeCount) notificationCooldown = confirmedNotificationCooldown;
 		}
 	}
 
@@ -716,7 +743,7 @@
 				toast.error("Failed to load devices: " + (response.error || "Unknown error"));
 				return;
 			}
-			devices = response.devices || [];
+			devices = response.devices;
 		} catch (error) {
 			toast.error("Failed to load devices: " + error.message);
 			console.error("Failed to load devices:", error);
@@ -969,7 +996,7 @@
 						></div>
 						<CameraEvents
 							{events}
-							{eventTypes}
+							{availableEventDetectionTypes}
 							{observeThumbnail}
 							{viewRecording}
 							{loading}
@@ -1010,7 +1037,8 @@
 					>
 						<CameraControls
 							{loading}
-							{eventTypes}
+							{availableEventDetectionTypes}
+							{mutedEventDetectionTypes}
 							bind:restartDialogOpen
 							bind:resetDialogOpen
 							bind:removeDeviceDialogOpen
@@ -1020,7 +1048,8 @@
 							{toggleNotifications}
 							{updateNotificationCooldown}
 							{toggleEventDetection}
-							{updateEventDetectionTypes}
+							{updateEnabledEventDetectionTypes}
+							{toggleMutedEventDetectionType}
 							{removeDevice}
 							{restartProduct}
 							{resetProduct}
@@ -1028,7 +1057,7 @@
 							bind:recordingSoundEnabled
 							bind:cameraFlipEnabled
 							bind:eventDetectionEnabled
-							bind:eventDetectionTypes
+							bind:enabledEventDetectionTypes
 							bind:notificationsEnabled
 							bind:notificationCooldown
 							{devices}

@@ -32,7 +32,7 @@
 
 	let {
 		events = [],
-		eventTypes = [],
+		availableEventDetectionTypes = [],
 		loading,
 		scrollElement,
 		eventThumbnails = {},
@@ -287,7 +287,7 @@
 				<Dialog.Title>Type</Dialog.Title>
 			</Dialog.Header>
 			<div class="space-y-3">
-				{#each eventTypes as type}
+				{#each availableEventDetectionTypes as type}
 					<Label class="text-nowrap">
 						<Checkbox
 							checked={selectedTypes.includes(type.value)}
