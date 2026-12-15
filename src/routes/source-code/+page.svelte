@@ -6,10 +6,10 @@
 	import { toast } from "svelte-sonner";
 
 	const REPOSITORY_URLS = {
-		website: "https://github.com/therealPaulPlay/root-site",
-		firmware: "https://github.com/therealPaulPlay/root-firmware",
-		"relay server": "https://github.com/therealPaulPlay/root-relay",
-		protocol: "https://github.com/therealPaulPlay/root-e2ee-protocol"
+		website: "https://github.com/rootprivacy/root-site",
+		firmware: "https://github.com/rootprivacy/root-firmware",
+		"relay server": "https://github.com/rootprivacy/root-relay",
+		protocol: "https://github.com/rootprivacy/root-e2ee-protocol"
 	};
 
 	onMount(() => {

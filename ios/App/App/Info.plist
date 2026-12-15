@@ -46,6 +46,10 @@
     <string>This app uses Bluetooth to connect to ROOT products.</string>
     <key>NSBluetoothPeripheralUsageDescription</key>
     <string>This app uses Bluetooth to connect to ROOT products.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>This app uses your location to enable at-home detection. It is never uploaded.</string>
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>This app uses your location to enable at-home detection. It is never uploaded.</string>
     <key>UIApplicationSceneManifest</key>
     <dict>
       <key>UIApplicationSupportsMultipleScenes</key>

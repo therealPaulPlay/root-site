@@ -29,10 +29,7 @@
 	});
 </script>
 
-<ContentNote
-	text="The imx290-v1 variant is for ROOT hardware (Sony IMX290). Use the pi-auto-v1 variant for official camera modules."
-	class="mb-4"
-/>
+<ContentNote text="Use the pi-auto-v1 variant for official Raspberry Pi camera modules." class="mb-4" />
 <div class="max-w-lg space-y-4 border p-4">
 	{#if loading}
 		<div class="flex items-center gap-4">

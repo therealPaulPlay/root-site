@@ -1,5 +1,6 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { deriveSessionP256 } from "root-e2ee-protocol";
+import { AtHomeDetection } from "./atHomeDetection.js";
 
 const STORAGE_KEY = "pairedProducts";
 
@@ -83,6 +84,7 @@ export function moveProduct(productId, isUp) {
 }
 
 export function removeProduct(productId) {
+	AtHomeDetection?.disable({ productId });
 	const products = getAllProducts().filter((p) => p.id !== productId);
 	try {
 		localStorage.setItem(STORAGE_KEY, JSON.stringify(products));

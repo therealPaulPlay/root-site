@@ -18,6 +18,7 @@
 	import Switch from "./ui/switch/switch.svelte";
 	import SwipeAction from "./SwipeAction.svelte";
 	import { vibrate } from "$lib/utils/haptics";
+	import { Capacitor } from "@capacitor/core";
 
 	let deviceInfoDevice = $state(null);
 	let deviceInfoOpen = $state(false);
@@ -29,6 +30,7 @@
 		loading,
 		availableEventDetectionTypes = [],
 		mutedEventDetectionTypes = [],
+		atHomeDetectionDialogOpen = $bindable(false),
 		restartDialogOpen = $bindable(false),
 		resetDialogOpen = $bindable(false),
 		removeDeviceDialogOpen = $bindable({}),
@@ -40,6 +42,8 @@
 		toggleEventDetection = () => {},
 		updateEnabledEventDetectionTypes = () => {},
 		toggleMutedEventDetectionType = () => {},
+		toggleAtHomeDetection = () => {},
+		enableAtHomeDetection = () => {},
 		removeDevice = () => {},
 		restartProduct = () => {},
 		resetProduct = () => {},
@@ -50,6 +54,8 @@
 		enabledEventDetectionTypes = $bindable([]),
 		notificationsEnabled = $bindable(),
 		notificationCooldown = $bindable(0),
+		atHomeDetectionEnabled = $bindable(),
+		isAtHome = false,
 		devices = []
 	} = $props();
 </script>
@@ -68,6 +74,21 @@
 			/>
 		</div>
 		<div class="space-y-4" class:opacity-50={!notificationsEnabled} class:pointer-events-none={!notificationsEnabled}>
+			<div class="flex items-center justify-between gap-4">
+				<div class="pr-6">
+					<Label class="text-sm mb-0.5">At-home detection</Label>
+					<p class="text-sm text-muted-foreground">
+						{#if !atHomeDetectionEnabled}
+							{Capacitor.getPlatform() === "ios" ? "Silence" : "Pause"} notifications when at home.
+						{:else if isAtHome}
+							Notifications are currently {Capacitor.getPlatform() === "ios" ? "silenced" : "paused"}.
+						{:else}
+							Notifications are currently active.
+						{/if}
+					</p>
+				</div>
+				<Switch onCheckedChange={toggleAtHomeDetection} bind:checked={atHomeDetectionEnabled} />
+			</div>
 			<Label class="text-sm">Cooldown</Label>
 			<div class="px-2.5">
 				<Slider.Root
@@ -255,6 +276,35 @@
 			</div>
 		{/if}
 	</div>
+
+	<AlertDialog.Root bind:open={atHomeDetectionDialogOpen}>
+		<AlertDialog.Content>
+			<AlertDialog.Header>
+				<AlertDialog.Title>Enable at-home detection?</AlertDialog.Title>
+				<AlertDialog.Description>
+					<p class="mb-4">
+						Location access is required to enable at-home detection. Your location data is only processed on-device and
+						never shared.
+					</p>
+					<ul class="ml-4 list-disc space-y-2">
+						<li>Your current location needs to be your home</li>
+						<li>
+							{Capacitor.getPlatform() === "ios"
+								? 'Select "Allow While Using App" when asked for location access, then "Change to Always Allow"'
+								: 'Select "While using the app" when asked for location access, then "Allow all the time"'}
+						</li>
+					</ul>
+				</AlertDialog.Description>
+			</AlertDialog.Header>
+			<AlertDialog.Footer>
+				<AlertDialog.Cancel disabled={loading.is("atHomeDetection")}>Cancel</AlertDialog.Cancel>
+				<AlertDialog.Action disabled={loading.is("atHomeDetection")} onclick={enableAtHomeDetection}>
+					{#if loading.is("atHomeDetection")}<Spinner />{/if}
+					Enable
+				</AlertDialog.Action>
+			</AlertDialog.Footer>
+		</AlertDialog.Content>
+	</AlertDialog.Root>
 
 	<AlertDialog.Root bind:open={restartDialogOpen}>
 		<AlertDialog.Trigger class="{buttonVariants({ variant: 'outline' })} w-full gap-2">

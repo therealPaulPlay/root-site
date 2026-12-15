@@ -6,5 +6,6 @@ class CustomViewController: CAPBridgeViewController {
         super.capacitorDidLoad()
         bridge?.registerPluginInstance(NativeStoragePlugin())
         bridge?.registerPluginInstance(AccessibilityPlugin())
+        bridge?.registerPluginInstance(AtHomeDetectionPlugin())
     }
 }

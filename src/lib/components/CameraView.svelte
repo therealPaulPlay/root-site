@@ -19,6 +19,7 @@
 	import { MediaSourceManager } from "$lib/utils/mediaSourceManager";
 	import { LoadingState } from "$lib/utils/loadingState.svelte.js";
 	import { getFCMToken } from "$lib/utils/pushNotifications.js";
+	import { AtHomeDetection } from "$lib/utils/atHomeDetection.js";
 	import { Capacitor } from "@capacitor/core";
 	import { snapshotVideo } from "$lib/utils/snapshotVideo";
 	import { muxVideoAndAudio } from "$lib/utils/muxRecording";
@@ -70,8 +71,11 @@
 	let availableEventDetectionTypes = $state([]);
 	let notificationsEnabled = $state(false);
 	let notificationCooldown = $state(0);
+	let atHomeDetectionEnabled = $state(false);
+	let isAtHome = $state(false);
 
 	// Dialog open states
+	let atHomeDetectionDialogOpen = $state(false);
 	let restartDialogOpen = $state(false);
 	let resetDialogOpen = $state(false);
 	let removeDeviceDialogOpen = $state({});
@@ -458,7 +462,41 @@
 		}
 	}
 
-	// Controls handlers
+	// At-home detection
+	async function loadAtHomeDetection() {
+		if (!AtHomeDetection) return;
+		({ enabled: atHomeDetectionEnabled, home: isAtHome } = await AtHomeDetection.getState({ productId }));
+	}
+
+	function toggleAtHomeDetection() {
+		if (!AtHomeDetection) {
+			setTimeout(() => (atHomeDetectionEnabled = false), 250);
+			return toast.error("At-home detection is only available in the app.");
+		}
+		if (atHomeDetectionEnabled) {
+			atHomeDetectionEnabled = false;
+			atHomeDetectionDialogOpen = true;
+		} else AtHomeDetection.disable({ productId });
+	}
+
+	async function enableAtHomeDetection() {
+		loading.set("atHomeDetection", true);
+		try {
+			await AtHomeDetection.enable({ productId });
+			atHomeDetectionEnabled = true;
+			isAtHome = true;
+		} catch (error) {
+			if (error.code === "PERMISSION") {
+				toast.error("Please always allow precise location access for ROOT Connect in your device's settings.");
+			} else toast.error("Failed to enable at-home detection: " + error.message);
+			console.error("Failed to enable at-home detection:", error);
+		} finally {
+			loading.set("atHomeDetection", false);
+			atHomeDetectionDialogOpen = false;
+		}
+	}
+
+	// Controls request handlers
 	async function loadMicrophone() {
 		loading.set("mic", true);
 		try {
@@ -951,6 +989,7 @@
 						loadRecordingSound();
 						loadCameraFlip();
 						loadNotifications();
+						loadAtHomeDetection();
 						loadDevices();
 					} else if (v === TABS.HEALTH && !tabsLoaded[TABS.HEALTH]) {
 						tabsLoaded[TABS.HEALTH] = true;
@@ -1030,6 +1069,7 @@
 							loadCameraFlip();
 							loadEventDetectionConfig();
 							loadNotifications();
+							loadAtHomeDetection();
 							loadDevices();
 							return loading.promise("mic", "sound", "flip", "eventDetection", "notifications", "devices");
 						}}
@@ -1039,6 +1079,7 @@
 							{loading}
 							{availableEventDetectionTypes}
 							{mutedEventDetectionTypes}
+							bind:atHomeDetectionDialogOpen
 							bind:restartDialogOpen
 							bind:resetDialogOpen
 							bind:removeDeviceDialogOpen
@@ -1050,6 +1091,8 @@
 							{toggleEventDetection}
 							{updateEnabledEventDetectionTypes}
 							{toggleMutedEventDetectionType}
+							{toggleAtHomeDetection}
+							{enableAtHomeDetection}
 							{removeDevice}
 							{restartProduct}
 							{resetProduct}
@@ -1060,6 +1103,8 @@
 							bind:enabledEventDetectionTypes
 							bind:notificationsEnabled
 							bind:notificationCooldown
+							bind:atHomeDetectionEnabled
+							{isAtHome}
 							{devices}
 						/>
 					</PullToRefresh>

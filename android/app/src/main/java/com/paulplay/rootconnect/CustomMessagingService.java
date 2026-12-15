@@ -42,6 +42,8 @@ public class CustomMessagingService extends FirebaseMessagingService {
     public void onMessageReceived(RemoteMessage msg) {
         Map<String, String> data = msg.getData();
 
+        if (AtHomeDetectionPlugin.isAtHome(this, data.get("productId"))) return; // Paused by at-home detection
+
         String title = data.getOrDefault("title", "Default");
         String body = data.getOrDefault("body", "");
 

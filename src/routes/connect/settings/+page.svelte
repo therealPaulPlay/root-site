@@ -53,9 +53,9 @@
 
 		<!-- Relay domain -->
 		<section class="mt-10 w-full space-y-8 border-y p-6 lg:p-8">
-			<div class="space-y-1">
+			<div class="space-y-0.5">
 				<Label for="relay-domain" class="text-sm font-medium">Relay domain</Label>
-				<p class="max-w-xs text-xs text-muted-foreground">
+				<p class="max-w-xs text-sm text-muted-foreground">
 					Connected products should be configured to use the same domain.
 				</p>
 			</div>
@@ -83,9 +83,9 @@
 
 		<!-- View app logs -->
 		<section class="mt-10 w-full space-y-8 border-y p-6 lg:p-8">
-			<div class="space-y-1">
+			<div class="space-y-0.5">
 				<Label class="text-sm font-medium">App logs</Label>
-				<p class="max-w-xs text-xs text-muted-foreground">
+				<p class="max-w-xs text-sm text-muted-foreground">
 					View logs collected by the application in the current session.
 				</p>
 			</div>

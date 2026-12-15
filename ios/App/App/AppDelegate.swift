@@ -13,6 +13,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Configure Firebase
         FirebaseApp.configure()
 
+        // Started here since iOS can launch the app in the background when entering or leaving a region
+        AtHomeDetectionMonitor.shared.start()
+
         // Override point for customization after application launch.
         return true
     }

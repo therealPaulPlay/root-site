@@ -1,3 +1,4 @@
+import CoreLocation
 import UserNotifications
 import CryptoKit
 import os.log
@@ -21,6 +22,11 @@ class NotificationService: UNNotificationServiceExtension {
         guard let content = bestAttemptContent else {
             contentHandler(request.content)
             return
+        }
+
+        // Silenced by at-home detection
+        if let productId = request.content.userInfo["productId"] as? String, isAtHome(productId: productId) {
+            content.interruptionLevel = .passive
         }
 
         guard let imageUrl = request.content.userInfo["imageUrl"] as? String,
@@ -59,6 +65,19 @@ class NotificationService: UNNotificationServiceExtension {
             } catch { log.error("Failed to attach image: \(error.localizedDescription)") }
         }
         task.resume()
+    }
+
+    private func isAtHome(productId: String) -> Bool {
+        let defaults = UserDefaults(suiteName: Self.suiteName)
+        var homes = defaults?.dictionary(forKey: "atHomeDetection") as? [String: Bool] ?? [:]
+        let manager = CLLocationManager()
+        let hasPermissions = manager.authorizationStatus == .authorizedAlways && manager.accuracyAuthorization == .fullAccuracy
+        // Location access was revoked, so the state is outdated
+        if !hasPermissions, homes[productId] != nil {
+            homes[productId] = false
+            defaults?.set(homes, forKey: "atHomeDetection")
+        }
+        return homes[productId] == true
     }
 
     private func decryptImage(_ ciphertext: Data, productId: String) -> Data? {
