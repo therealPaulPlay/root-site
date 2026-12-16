@@ -63,6 +63,7 @@
 
 	// Controls
 	let micEnabled = $state(false);
+	let micAvailable = $state(true);
 	let recordingSoundEnabled = $state(false);
 	let cameraFlipEnabled = $state(false);
 	let eventDetectionEnabled = $state(false);
@@ -505,7 +506,8 @@
 				toast.error("Failed to load microphone setting: " + (response.error || "Unknown error"));
 				return;
 			}
-			micEnabled = response.enabled;
+			micAvailable = response.available;
+			micEnabled = micAvailable && response.enabled;
 		} catch (error) {
 			toast.error("Failed to load microphone setting: " + error.message);
 			console.error("Failed to load microphone setting:", error);
@@ -1097,6 +1099,7 @@
 							{restartProduct}
 							{resetProduct}
 							bind:micEnabled
+							{micAvailable}
 							bind:recordingSoundEnabled
 							bind:cameraFlipEnabled
 							bind:eventDetectionEnabled

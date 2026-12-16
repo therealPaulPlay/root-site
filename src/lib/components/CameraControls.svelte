@@ -48,6 +48,7 @@
 		restartProduct = () => {},
 		resetProduct = () => {},
 		micEnabled = $bindable(),
+		micAvailable = true,
 		recordingSoundEnabled = $bindable(),
 		cameraFlipEnabled = $bindable(),
 		eventDetectionEnabled = $bindable(),
@@ -131,7 +132,7 @@
 			<Label class="text-base">Microphone</Label>
 			<p class="text-sm text-muted-foreground">Record and stream audio.</p>
 		</div>
-		<Switch onCheckedChange={toggleMicrophone} disabled={loading.is("mic")} bind:checked={micEnabled} />
+		<Switch onCheckedChange={toggleMicrophone} disabled={!micAvailable || loading.is("mic")} bind:checked={micEnabled} />
 	</div>
 	<div class="flex items-center justify-between gap-4 border p-4">
 		<div class="pr-6">
