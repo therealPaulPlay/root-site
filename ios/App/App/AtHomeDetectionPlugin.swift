@@ -12,6 +12,11 @@ public class AtHomeDetectionPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "getState", returnType: CAPPluginReturnPromise)
     ]
 
+    // Notifies the web app on state changes
+    public override func load() {
+        AtHomeDetectionMonitor.shared.onChange = { [weak self] in self?.notifyListeners("change", data: [:]) }
+    }
+
     @objc func enable(_ call: CAPPluginCall) {
         Task { @MainActor in
             let monitor = AtHomeDetectionMonitor.shared
@@ -49,11 +54,15 @@ final class AtHomeDetectionMonitor: NSObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     private let defaults = UserDefaults(suiteName: NativeStoragePlugin.suiteName)
     private var locationContinuation: CheckedContinuation<CLLocation?, Never>?
+    var onChange: (() -> Void)?
 
     // productId -> whether this device is at home, read by the notification service extension
     private(set) var homes: [String: Bool] {
         get { defaults?.dictionary(forKey: "atHomeDetection") as? [String: Bool] ?? [:] }
-        set { defaults?.set(newValue, forKey: "atHomeDetection") }
+        set {
+            defaults?.set(newValue, forKey: "atHomeDetection")
+            onChange?()
+        }
     }
 
     // Region monitoring needs precise location, and background access to work while the app is closed

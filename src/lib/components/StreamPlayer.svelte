@@ -22,7 +22,7 @@
 		streamEnded = false,
 		showMuteButton = false,
 		showControls = true,
-		dropping = false,
+		slowConnection = false,
 		relayCommInstance,
 		productId,
 		onAudioToggle = () => {},
@@ -96,7 +96,7 @@
 			}}
 		></video>
 	{/if}
-	{#if dropping}
+	{#if slowConnection}
 		<!-- Visible when the product's WiFi connection is slow -->
 		<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
 		<div

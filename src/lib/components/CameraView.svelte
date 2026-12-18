@@ -469,6 +469,12 @@
 		({ enabled: atHomeDetectionEnabled, home: isAtHome } = await AtHomeDetection.getState({ productId }));
 	}
 
+	onMount(() => {
+		// The state can change in the background (if the user's location changes)
+		const listener = AtHomeDetection?.addListener("change", loadAtHomeDetection);
+		return () => listener?.then((l) => l.remove());
+	});
+
 	function toggleAtHomeDetection() {
 		if (!AtHomeDetection) {
 			setTimeout(() => (atHomeDetectionEnabled = false), 250);
@@ -961,7 +967,7 @@
 			streamEnded={streamHandle?.ended ?? false}
 			showMuteButton={streamHandle?.audioActive ?? false}
 			audioMuted={streamHandle?.audioMuted ?? true}
-			dropping={streamHandle?.dropping ?? false}
+			slowConnection={streamHandle?.slowConnection ?? false}
 			{relayCommInstance}
 			{productId}
 			onRestartStream={() => streamHandle?.restart()}

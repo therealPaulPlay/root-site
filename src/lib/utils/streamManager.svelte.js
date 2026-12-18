@@ -6,7 +6,7 @@ export class StreamManager {
 	#ended = $state(false);
 	#audioActive = $state(false);
 	#audioMuted = $state(true);
-	#dropping = $state(false); // Whether chunks are being dropped (by the product)
+	#slowConnection = $state(false); // Whether the product lowers stream quality for a slow connection
 	#videoStarted = false;
 	#initReceived = false;
 
@@ -30,8 +30,8 @@ export class StreamManager {
 	get ended() {
 		return this.#ended;
 	}
-	get dropping() {
-		return this.#dropping;
+	get slowConnection() {
+		return this.#slowConnection;
 	}
 	get audioActive() {
 		return this.#audioActive;
@@ -95,9 +95,9 @@ export class StreamManager {
 		if (this.#bufferedChunks.length > 0) {
 			this.#audioStarted = true;
 			this.#nextAudioTime = this.#audioContext.currentTime;
-			this.#bufferedChunks = this.#bufferedChunks.map((data) => {
-				const buf = this.#audioContext.createBuffer(1, data.length, 48000);
-				buf.getChannelData(0).set(data);
+			this.#bufferedChunks = this.#bufferedChunks.map(({ samples, sampleRate }) => {
+				const buf = this.#audioContext.createBuffer(1, samples.length, sampleRate);
+				buf.getChannelData(0).set(samples);
 				return buf;
 			});
 			this.#playAudioChunks();
@@ -132,7 +132,7 @@ export class StreamManager {
 		}
 		this.#videoStarted = false;
 		this.#initReceived = false;
-		this.#dropping = false;
+		this.#slowConnection = false;
 
 		// Audio
 		if (this.#audioContext) {
@@ -197,15 +197,15 @@ export class StreamManager {
 		// Protocol errors can be transient, so they don't shut down the stream
 		if (error) return console.error("Protocol error for video chunk:", error.message);
 		if (!payload.success) return this.#handleChunkError(payload, "Video stream error", true);
-		if (!this.#initReceived && payload.chunkIndex !== 0) return;
-		if (payload.chunkIndex === 0) this.#initReceived = true;
+		if (!this.#initReceived && !payload.isInit) return;
+		if (payload.isInit) this.#initReceived = true;
 		if (this.#videoElement?.error)
 			return this.#endWithError(
-				new Error(`Video element error code=${this.#videoElement.error.code} chunkIndex=${payload.chunkIndex}`)
+				new Error(`Video element error code=${this.#videoElement.error.code}`)
 			);
 
 		this.#resetVideoStaleTimeout();
-		this.#dropping = payload.dropping;
+		this.#slowConnection = payload.slowConnection;
 		this.#mediaSourceManager?.appendChunk(payload.chunk);
 		this.#correctVideoDrift();
 	};
@@ -214,7 +214,7 @@ export class StreamManager {
 		if (error) return console.error("Protocol error for audio chunk:", error.message);
 		if (!payload.success) return this.#handleChunkError(payload, "Audio stream error", false);
 		if (!this.#audioActive) this.#audioActive = true;
-		this.#dropping = payload.dropping;
+		this.#slowConnection = payload.slowConnection;
 
 		// Audio timeout to evaluate whether or not audio is active
 		clearTimeout(this.#audioTimeout);
@@ -233,13 +233,13 @@ export class StreamManager {
 
 		// Store raw float data if AudioContext isn't ready yet (keep only latest 2)
 		if (!this.#audioContext) {
-			this.#bufferedChunks.push(float32Data);
+			this.#bufferedChunks.push({ samples: float32Data, sampleRate: payload.sampleRate });
 			if (this.#bufferedChunks.length > 2) this.#bufferedChunks.shift();
 			return;
 		}
 
-		// Create audio buffer (48kHz mono)
-		const audioBuffer = this.#audioContext.createBuffer(1, float32Data.length, 48000);
+		// Create a mono audio buffer (sample rate sent out by product)
+		const audioBuffer = this.#audioContext.createBuffer(1, float32Data.length, payload.sampleRate);
 		audioBuffer.getChannelData(0).set(float32Data);
 		this.#bufferedChunks.push(audioBuffer);
 		this.#scheduleAudio();

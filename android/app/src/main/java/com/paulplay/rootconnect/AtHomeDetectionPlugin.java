@@ -43,6 +43,19 @@ public class AtHomeDetectionPlugin extends Plugin {
     private static final String HOMES_PREFS = "root_at_home_detection"; // productId -> whether this device is at home
     private static final String LOCATIONS_PREFS = "root_at_home_detection_locations"; // productId -> "latitude,longitude"
 
+    // Notifies the web app on state changes
+    private final SharedPreferences.OnSharedPreferenceChangeListener changeListener = (prefs, key) -> notifyListeners("change", new JSObject());
+
+    @Override
+    public void load() {
+        prefs(getContext(), HOMES_PREFS).registerOnSharedPreferenceChangeListener(changeListener);
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        prefs(getContext(), HOMES_PREFS).unregisterOnSharedPreferenceChangeListener(changeListener);
+    }
+
     @Override
     protected void handleOnResume() {
         registerGeofences(getContext());

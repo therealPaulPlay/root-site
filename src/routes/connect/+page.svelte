@@ -316,7 +316,7 @@
 				streamLoading={stream?.loading ?? true}
 				streamEnded={stream?.ended ?? false}
 				showControls={false}
-				dropping={stream?.dropping ?? false}
+				slowConnection={stream?.slowConnection ?? false}
 				{relayCommInstance}
 				productId={product.id}
 				onRestartStream={() => stream?.restart()}

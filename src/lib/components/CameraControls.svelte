@@ -292,7 +292,7 @@
 						<li>
 							{Capacitor.getPlatform() === "ios"
 								? 'Select "Allow While Using App" when asked for location access, then "Change to Always Allow"'
-								: 'Select "While using the app" when asked for location access, then "Allow all the time"'}
+								: 'Select "While using the app" when asked for location access, then in the Settings "Allow all the time"'}
 						</li>
 					</ul>
 				</AlertDialog.Description>
