@@ -258,7 +258,7 @@
 					stroke="currentColor"
 					stroke-width="3.5"
 				/>
-				<!-- Iris and Pupil with clipping -->
+				<!-- Iris and pupil with clipping -->
 				<g clip-path="url(#eyeClip{id})">
 					<!-- Iris (filled black) -->
 					<circle id={pupilId} cx="60" cy="45" r="18" fill="currentColor" stroke="currentColor" stroke-width="3.5" />

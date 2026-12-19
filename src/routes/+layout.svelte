@@ -91,7 +91,7 @@
 	/>
 	<meta property="og:image" content="https://rootprivacy.com/images/og-image.jpg" />
 
-	<!-- structured WebSite data -->
+	<!-- Structured WebSite data -->
 	<script type="application/ld+json">
 		{
 			"@context": "https://schema.org",

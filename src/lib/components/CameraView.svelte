@@ -165,7 +165,7 @@
 		}
 	});
 
-	// Programmatic close, gesture closes fire the drawer's onAnimationEnd which runs onClose instead
+	// Programmatic close, gesture closes fire the drawer's onAnimationEnd which calls onClose, but simply setting open to false doesn't
 	function closeDrawer() {
 		open = false;
 		setTimeout(onClose, 500);
@@ -206,7 +206,7 @@
 		recordingManager?.cleanup(); // Also revokes the blob url on recordingVideoElement.src
 		recordingManager = null;
 		if (recordingVideoElement) {
-			recordingVideoElement.removeAttribute("src"); // Setting the src to "" triggers a video error, so we remove instead
+			recordingVideoElement.removeAttribute("src"); // Setting the src to "" triggers a video error (so remove instead)
 			recordingVideoElement.load();
 		}
 		if (recordingAudioUrl) URL.revokeObjectURL(recordingAudioUrl);

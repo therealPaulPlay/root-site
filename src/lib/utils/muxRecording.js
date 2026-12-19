@@ -1,9 +1,9 @@
 import * as MP4Box from "mp4box";
 
-// codec config children inside a sample entry (avcC, esds, ...) — preserved verbatim
+// Codec config children inside a sample entry (avcC, esds, ...) — preserved verbatim
 const DESCRIPTION_BOXES = new Set(["avcC", "hvcC", "esds", "pasp", "colr", "btrt", "vpcC", "av1C"]);
 
-// parse a complete fMP4 buffer, return its single track + extracted samples
+// Parse a complete fMP4 buffer, return its single track + extracted samples
 function extract(bytes) {
 	// keepMdatData=true, otherwise sample bytes get dropped during parse
 	const file = MP4Box.createFile(true);
@@ -44,7 +44,7 @@ function trackOptions(trak) {
 	return opts;
 }
 
-// combine video-only fMP4 + audio-only fMP4 into one MP4 (no re-encoding)
+// Combine video-only fMP4 + audio-only fMP4 into one MP4 (no re-encoding)
 export function muxVideoAndAudio(videoBytes, audioBytes) {
 	const video = extract(videoBytes);
 	const audio = extract(audioBytes);

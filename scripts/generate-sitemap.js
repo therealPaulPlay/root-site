@@ -43,7 +43,7 @@ ${routes.map((r) => `  <url>\n    <loc>${BASE_URL}${r}</loc>\n    <lastmod>${tod
 `;
 
     fs.writeFileSync(OUTPUT_FILE, sitemap);
-    console.log(`Sitemap generated with ${routes.length} routes at ${OUTPUT_FILE}`);
+    console.log(`Sitemap generated with ${routes.length} routes at ${OUTPUT_FILE}.`);
 }
 
 generateSitemap();
